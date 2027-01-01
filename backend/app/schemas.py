@@ -35,3 +35,31 @@ class Campaign(CampaignBase):
 
     class Config:
         from_attributes = True
+
+class LeadBase(BaseModel):
+    name: str
+    website: str
+    category: str
+    city: str
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    qualification_score: int = 0
+    qualification_status: str = "pending"
+
+class LeadCreate(LeadBase):
+    pass
+
+class Lead(LeadBase):
+    id: str
+    osm_id: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class LeadListItem(BaseModel):
+    id: str
+    name: str
+    website: str
+    qualification_status: str
+    qualification_score: int

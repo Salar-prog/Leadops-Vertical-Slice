@@ -67,3 +67,17 @@ class WorkflowRun(Base):
     status = Column(String)
     started_at = Column(DateTime, default=datetime.utcnow)
     completed_at = Column(DateTime)
+
+class Lead(Base):
+    __tablename__ = "leads"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    osm_id = Column(String, unique=True)
+    name = Column(String)
+    website = Column(String)
+    category = Column(String)
+    city = Column(String)
+    latitude = Column(Float)
+    longitude = Column(Float)
+    qualification_score = Column(Integer, default=0)
+    qualification_status = Column(String, default="pending") # pending, qualified, unqualified, needs_review
+    created_at = Column(DateTime, default=datetime.utcnow)

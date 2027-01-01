@@ -4,6 +4,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 import os
+import uuid
+from typing import List
 from . import models, schemas, auth, database
 
 app = FastAPI(title="LeadOps API", version="0.1.0")
@@ -62,6 +64,91 @@ def get_workflow_flags():
 @app.post("/api/internal/v1/discovery/enqueue")
 def enqueue_discovery(payload: dict):
     return {"message": "Discovery enqueued", "job_id": "mock-id"}
+
+# CRM endpoints
+@app.get("/api/v1/crm/leads", response_model=List[schemas.LeadListItem])
+def list_leads(current_user: models.User = Depends(auth.get_current_user)):
+    leads = db.query(models.Lead).all()
+    return [
+        schemas.LeadListItem(
+            id=str(lead.id),
+            name=lead.name,
+            website=lead.website,
+            qualification_status=lead.qualification_status,
+            qualification_score=lead.qualification_score,
+        )
+        for lead in leads
+    ]
+
+@app.post("/api/v1/crm/leads", response_model=schemas.Lead)
+def create_lead(
+    lead: schemas.LeadCreate,
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(database.get_db),
+):
+    # Check for duplicate osm_id
+    existing = db.query(models.Lead).filter(models.Lead.osm_id == lead.osm_id).first()
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Lead with this OSM ID already exists",
+        )
+    db_lead = models.Lead(
+        id=str(uuid.uuid4()),
+        osm_id=lead.osm_id,
+        name=lead.name,
+        website=lead.website,
+        category=lead.category,
+        city=lead.city,
+        latitude=lead.latitude,
+        longitude=lead.longitude,
+        qualification_score=lead.qualification_score,
+        qualification_status=lead.qualification_status,
+    )
+    db.add(db_lead)
+    db.commit()
+    db.refresh(db_lead)
+    return db_lead
+
+@app.get("/api/v1/crm/leads/{lead_id}", response_model=schemas.Lead)
+def get_lead(
+    lead_id: str,
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(database.get_db),
+):
+    lead = db.query(models.Lead).filter(models.Lead.id == lead_id).first()
+    if not lead:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Lead not found",
+        )
+    return lead
+
+@app.post("/api/v1/crm/leads/{lead_id}/qualify", response_model=schemas.Lead)
+async def qualify_lead(
+    lead_id: str,
+    keywords: List[str],
+    current_user: models.User = Depends(auth.get_current_user),
+    db: Session = Depends(database.get_db),
+):
+    lead = db.query(models.Lead).filter(models.Lead.id == lead_id).first()
+    if not lead:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Lead not found",
+        )
+    from worker.app.enrichment import qualify_business
+    # Prepare business data from lead
+    business_data = {"name": lead.name, "website": lead.website}
+    is_qualified = await qualify_business(business_data, keywords)
+    if is_qualified:
+        lead.qualification_status = "qualified"
+        lead.qualification_score = 100
+    else:
+        lead.qualification_status = "unqualified"
+    db.commit()
+    db.refresh(lead)
+    return lead
 
 # Mock frontend serving
 @app.get("/")
