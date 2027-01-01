@@ -25,7 +25,7 @@
 ## VS5 - Enrichment/qualification
 - [x] HTTPX enrichment
 - [x] Qualification logic
-- [ ] Obscura fallback
+- [x] Obscura fallback
 
 ## VS6 - CRM/3D
 - [ ] Conventional CRM integration
