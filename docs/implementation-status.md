@@ -12,8 +12,8 @@
 - [x] Database schema (SQLAlchemy/Alembic)
 
 ## VS3 - Control plane
-- [ ] One n8n workflow
-- [ ] Control plane logic
+- [x] One n8n workflow
+- [x] Control plane logic
 
 ## VS4 - Discovery/queue/worker
 - [ ] Overpass discovery

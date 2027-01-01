@@ -36,6 +36,33 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 def read_users_me(current_user: models.User = Depends(auth.get_current_user)):
     return current_user
 
+# Automations (n8n integration)
+@app.get("/api/v1/automations")
+def get_automations(current_user: models.User = Depends(auth.get_current_user)):
+    return [
+        {
+            "key": "vs-01-discover-enrich-qualify",
+            "name": "VS-01 Business Discovery, Enrichment and Qualification",
+            "status": "active",
+            "last_run": None
+        }
+    ]
+
+@app.post("/api/v1/automations/{key}/run")
+def run_automation(key: str, current_user: models.User = Depends(auth.get_current_user)):
+    # Here we would call the n8n production webhook
+    return {"message": f"Automation {key} triggered"}
+
+# Internal API for n8n to call
+@app.get("/api/internal/v1/settings/workflow-flags")
+def get_workflow_flags():
+    # schedule_enabled flag
+    return {"schedule_enabled": True}
+
+@app.post("/api/internal/v1/discovery/enqueue")
+def enqueue_discovery(payload: dict):
+    return {"message": "Discovery enqueued", "job_id": "mock-id"}
+
 # Mock frontend serving
 @app.get("/")
 def read_root():
