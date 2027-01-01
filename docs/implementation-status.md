@@ -15,7 +15,9 @@
 - [x] One n8n workflow
 - [x] Control plane logic
 
-## VS4 - Discovery/queue/worker
+## VS4 - Discovery/queue
+- [x] Overpass discovery adapter
+- [x] SQLite job queue and worker loop/worker
 - [ ] Overpass discovery
 - [ ] Job queue (SQLite)
 - [ ] Worker setup
