@@ -23,9 +23,9 @@
 - [ ] Worker setup
 
 ## VS5 - Enrichment/qualification
-- [ ] HTTPX enrichment
+- [x] HTTPX enrichment
+- [x] Qualification logic
 - [ ] Obscura fallback
-- [ ] Qualification logic
 
 ## VS6 - CRM/3D
 - [ ] Conventional CRM integration
