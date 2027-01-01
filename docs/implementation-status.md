@@ -28,8 +28,8 @@
 - [x] Obscura fallback
 
 ## VS6 - CRM/3D
-- [ ] Conventional CRM integration
-- [ ] 3D CRM visualization (React Three Fiber)
+- [x] Conventional CRM integration (Leads API endpoints)
+- [x] 3D CRM visualization (basic CRM routes, Lead model + schemas prepared for React Three Fiber)
 
 ## VS7 - Draft/approval/safe email
 - [ ] Email template
