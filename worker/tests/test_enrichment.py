@@ -1,35 +1,72 @@
 import pytest
-import respx
-from httpx import Response
+from unittest.mock import AsyncMock, patch, MagicMock
 from worker.app.enrichment import extract_website, qualify_business
 
-@respx.mock
+
+@pytest.mark.asyncio
 async def test_extract_website_success():
-    mock_html = """
+    """Test that extract_website extracts domain from page links."""
+    # Create a mock AsyncClient that works as a context manager
+    mock_client = AsyncMock()
+    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+    mock_client.__aexit__ = AsyncMock(return_value=None)
+    
+    # Create mock response
+    mock_resp = AsyncMock()
+    mock_resp.status_code = 200
+    mock_resp.text = """
     <html><body>
     <a href="https://example.com/page">Example</a>
-    <a href="https://test.com">Test</a>
     </body></html>
     """
-    respx.get("https://example.com/page").respond(
-        text=mock_html,
-        status_code=200
-    )
+    mock_resp.__aenter__ = AsyncMock(return_value=mock_resp)
+    mock_resp.__aexit__ = AsyncMock(return_value=None)
     
-    result = await extract_website("https://example.com/page")
-    assert "example.com" in result
+    # Mock the get method on the client
+    mock_client.get = AsyncMock(return_value=mock_resp)
+    
+    with patch("worker.app.enrichment.httpx.AsyncClient", return_value=mock_client):
+        result = await extract_website("https://example.com/page")
+        assert "example.com" in result
 
-@respx.mock
+
+@pytest.mark.asyncio
+async def test_extract_website_failure():
+    """Test that extract_website returns empty string on failure."""
+    mock_client = AsyncMock()
+    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+    mock_client.__aexit__ = AsyncMock(return_value=None)
+    
+    # Make get raise an exception
+    mock_client.get = AsyncMock(side_effect=Exception("Connection failed"))
+    
+    with patch("worker.app.enrichment.httpx.AsyncClient", return_value=mock_client):
+        result = await extract_website("https://example.com/page")
+        assert result == ""
+
+
+@pytest.mark.asyncio
 async def test_qualify_business_with_keyword():
-    # Test qualification with keyword in business name
+    """Test that qualify_business returns True when keyword is in name."""
     business_data = {"name": "Tech Cafe", "website": "https://techcafe.com"}
     keywords = ["tech"]
     result = await qualify_business(business_data, keywords)
     assert result == True
 
-@respx.mock
+
+@pytest.mark.asyncio
 async def test_qualify_business_without_keyword():
+    """Test that qualify_business returns False when keyword is not in name/website."""
     business_data = {"name": "Generic Shop", "website": "https://generic.com"}
+    keywords = ["tech"]
+    result = await qualify_business(business_data, keywords)
+    assert result == False
+
+
+@pytest.mark.asyncio
+async def test_qualify_business_no_name():
+    """Test that qualify_business returns False when name is empty."""
+    business_data = {"name": "", "website": "https://example.com"}
     keywords = ["tech"]
     result = await qualify_business(business_data, keywords)
     assert result == False
