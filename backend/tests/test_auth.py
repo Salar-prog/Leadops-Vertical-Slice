@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-from app.main import app
+from backend.app.main import app
 from app.database import SessionLocal
 from app.models import User
 from app.auth import get_password_hash

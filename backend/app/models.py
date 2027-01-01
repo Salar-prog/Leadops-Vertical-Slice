@@ -81,3 +81,53 @@ class Lead(Base):
     qualification_score = Column(Integer, default=0)
     qualification_status = Column(String, default="pending") # pending, qualified, unqualified, needs_review
     created_at = Column(DateTime, default=datetime.utcnow)
+
+class EmailTemplate(Base):
+    __tablename__ = "email_templates"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    name = Column(String, index=True)
+    subject_template = Column(String)
+    body_template = Column(String)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    is_active = Column(Boolean, default=True)
+
+class EmailDraft(Base):
+    __tablename__ = "email_drafts"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    lead_id = Column(String, ForeignKey("leads.id"))
+    template_id = Column(String, ForeignKey("email_templates.id"))
+    recipient_email = Column(String)
+    subject = Column(String)
+    body = Column(String)
+    status = Column(String, default="draft") # draft, pending_approval, approved, sent, rejected
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    created_by = Column(String, ForeignKey("users.id"))
+    approved_by = Column(String, ForeignKey("users.id"), nullable=True)
+    approved_at = Column(DateTime, nullable=True)
+    rejection_reason = Column(String, nullable=True)
+    extra_data = Column(JSON, default={})  # Store additional data
+
+class ApprovalRequest(Base):
+    __tablename__ = "approval_requests"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    email_draft_id = Column(String, ForeignKey("email_drafts.id"))
+    requested_by = Column(String, ForeignKey("users.id"))
+    requested_at = Column(DateTime, default=datetime.utcnow)
+    status = Column(String, default="pending") # pending, approved, rejected, cancelled
+    approvers = Column(JSON)  # List of user IDs
+    rejection_reason = Column(String, nullable=True)
+    comments = Column(String, nullable=True)
+    approved_by = Column(String, ForeignKey("users.id"), nullable=True)
+    approved_at = Column(DateTime, nullable=True)
+    expires_at = Column(DateTime, nullable=True)
+
+class ApprovalAction(Base):
+    __tablename__ = "approval_actions"
+    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    approval_request_id = Column(String, ForeignKey("approval_requests.id"))
+    action = Column(String) # approve, reject, cancel
+    performed_by = Column(String, ForeignKey("users.id"))
+    performed_at = Column(DateTime, default=datetime.utcnow)
+    reason = Column(String)
+    extra_data = Column(JSON, default={})  # Store additional data

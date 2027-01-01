@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>LeadOps Support</title>
+</head>
+<body>
+    <h1>Submit a Support Ticket</h1>
+    <form action="/api/v1/support/tickets" method="post">
+        <label for="lead_id">Lead ID:</label>
+        <input type="text" id="lead_id" name="lead_id" required><br><br>
+        
+        <label for="subject">Subject:</label>
+        <input type="text" id="subject" name="subject" required><br><br>
+        
+        <label for="description">Description:</label><br>
+        <textarea id="description" name="description" rows="4" cols="50" required></textarea><br><br>
+        
+        <label for="urgency">Urgency:</label>
+        <select id="urgency" name="urgency" required>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+        </select><br><br>
+        
+        <input type="submit" value="Submit Ticket">
+    </form>
+</body>
+</html>
