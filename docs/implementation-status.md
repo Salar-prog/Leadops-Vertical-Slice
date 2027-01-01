@@ -2,10 +2,10 @@
 
 ## VS1 - Baseline/infrastructure
 - [x] Initialize git repository
-- [ ] Inspect repository tree, Git branch/status, uncommitted changes and existing implementation.
-- [ ] Inspect Docker, Python, Node, frontend/backend, database and test setup.
-- [ ] Determine whether Docker/Compose, shell, network, target host and external credentials are available.
-- [ ] Run existing tests and record the baseline before changing code.
+- [x] Inspect repository tree, Git branch/status, uncommitted changes and existing implementation.
+- [x] Inspect Docker, Python, Node, frontend/backend, database and test setup.
+- [x] Determine whether Docker/Compose, shell, network, target host and external credentials are available.
+- [x] Run existing tests and record the baseline before changing code.
 
 ## VS2 - Authentication/database
 - [ ] Auth implementation
