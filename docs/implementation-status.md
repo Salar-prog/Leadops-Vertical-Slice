@@ -8,8 +8,8 @@
 - [x] Run existing tests and record the baseline before changing code.
 
 ## VS2 - Authentication/database
-- [ ] Auth implementation
-- [ ] Database schema (SQLAlchemy/Alembic)
+- [x] Auth implementation
+- [x] Database schema (SQLAlchemy/Alembic)
 
 ## VS3 - Control plane
 - [ ] One n8n workflow
